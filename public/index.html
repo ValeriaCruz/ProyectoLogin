@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso al sistema</title>
+  <link rel="stylesheet" href="css/login.css" />
+</head>
+<body>
+  <div class="lienzo">
+    <div class="panel-marca">
+      <div class="marca-contenido">
+        <div class="marca-indice">01 / ACCESO</div>
+        <h1 class="marca-titulo">Entra a<br />tu cuenta</h1>
+        <p class="marca-texto">
+          Autenticacion protegida con cifrado de contraseñas, control de intentos
+          y sesiones firmadas. Tu acceso, resguardado en cada paso.
+        </p>
+        <div class="marca-pie">
+          <span class="punto"></span>
+          <span>Conexion segura</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-formulario">
+      <form id="form-login" class="formulario" novalidate>
+        <div class="formulario-encabezado">
+          <h2>Iniciar sesion</h2>
+          <p>Ingresa tus credenciales para continuar</p>
+        </div>
+
+        <div class="campo">
+          <label for="email">Correo electronico</label>
+          <input type="email" id="email" name="email" autocomplete="email" required />
+        </div>
+
+        <div class="campo">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required />
+        </div>
+
+        <div id="mensaje" class="mensaje" role="alert" aria-live="polite"></div>
+
+        <button type="submit" class="boton-enviar">
+          <span class="boton-texto">Entrar</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/login.js"></script>
+</body>
+</html>
