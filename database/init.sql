@@ -1,54 +1,37 @@
 -- ============================================================
--- Script de inicializacion de base de datos - PostgreSQL
+-- Script de inicializacion de base de datos - MySQL
 -- Proyecto: proyecto-login
 -- ============================================================
-
--- 1. CREACION DE LA BASE DE DATOS
--- Ejecutar esta linea conectado a la BD "postgres" (la BD por defecto),
--- NO dentro de una transaccion. Si usas psql, ejecuta esta linea sola.
--- CREATE DATABASE proyecto_login_db;
-
--- Una vez creada, conectate a ella antes de correr el resto del script:
--- \c proyecto_login_db
+-- NOTA: Si usas "npx prisma migrate dev", Prisma crea esta tabla
+-- automaticamente a partir de prisma/schema.prisma y NO necesitas
+-- correr este script. Este archivo queda como referencia / opcion
+-- manual si prefieres crear la tabla directo en phpMyAdmin.
 
 -- ============================================================
--- 2. CREACION DE LA TABLA DE USUARIOS (para login)
+-- 1. CREACION DE LA TABLA DE USUARIOS (para login)
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS usuarios (
-    id                  SERIAL PRIMARY KEY,
+    id                  INT AUTO_INCREMENT PRIMARY KEY,
     nombre              VARCHAR(100) NOT NULL,
     email               VARCHAR(150) NOT NULL UNIQUE,
     password_hash       VARCHAR(255) NOT NULL,
     activo              BOOLEAN NOT NULL DEFAULT TRUE,
-    intentos_fallidos   INTEGER NOT NULL DEFAULT 0,
-    bloqueado_hasta     TIMESTAMP NULL,
-    ultimo_login        TIMESTAMP NULL,
-    creado_en           TIMESTAMP NOT NULL DEFAULT NOW(),
-    actualizado_en      TIMESTAMP NOT NULL DEFAULT NOW()
-);
+    intentos_fallidos   INT NOT NULL DEFAULT 0,
+    bloqueado_hasta     DATETIME NULL,
+    ultimo_login        DATETIME NULL,
+    creado_en           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Indice adicional sobre email para acelerar busquedas en el login
--- (UNIQUE ya crea un indice, esto es solo referencia si se agregan mas columnas de busqueda)
-CREATE INDEX IF NOT EXISTS idx_usuarios_activo ON usuarios (activo);
+-- Indice adicional sobre "activo" para acelerar filtros en el login
+CREATE INDEX idx_usuarios_activo ON usuarios (activo);
 
--- Trigger para actualizar automaticamente "actualizado_en" en cada UPDATE
-CREATE OR REPLACE FUNCTION actualizar_timestamp()
-RETURNS TRIGGER AS $$
-BEGIN
-    NEW.actualizado_en = NOW();
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS trg_usuarios_actualizado ON usuarios;
-CREATE TRIGGER trg_usuarios_actualizado
-    BEFORE UPDATE ON usuarios
-    FOR EACH ROW
-    EXECUTE FUNCTION actualizar_timestamp();
+-- Nota: en MySQL no se necesita un trigger para "actualizado_en";
+-- la clausula "ON UPDATE CURRENT_TIMESTAMP" en la columna ya lo hace automaticamente.
 
 -- ============================================================
--- 3. INSERCION DE DATOS DE PRUEBA
+-- 2. INSERCION DE DATOS DE PRUEBA
 -- ============================================================
 -- IMPORTANTE: NUNCA insertes contraseñas en texto plano en la base de datos.
 -- El valor REEMPLAZAR_CON_HASH_BCRYPT debe sustituirse por un hash real
@@ -64,12 +47,12 @@ CREATE TRIGGER trg_usuarios_actualizado
 INSERT INTO usuarios (nombre, email, password_hash, activo)
 VALUES
     ('Usuario de Prueba', 'usuario.prueba@example.com',
-     'REEMPLAZAR_CON_HASH_BCRYPT', TRUE),
+     '$2b$12$0tHWoz3n8Mkqt7ZEUsknpupbY3Ahff.s4tlsLE4mssc3vNeKYlbWa', TRUE),
     ('Admin Demo', 'admin.demo@example.com',
-     'REEMPLAZAR_CON_HASH_BCRYPT', TRUE)
-ON CONFLICT (email) DO NOTHING;
+     '$2b$12$0tHWoz3n8Mkqt7ZEUsknpupbY3Ahff.s4tlsLE4mssc3vNeKYlbWa', TRUE)
+ON DUPLICATE KEY UPDATE email = email;
 
 -- ============================================================
--- 4. VERIFICACION
+-- 3. VERIFICACION
 -- ============================================================
 -- SELECT id, nombre, email, activo, creado_en FROM usuarios;
